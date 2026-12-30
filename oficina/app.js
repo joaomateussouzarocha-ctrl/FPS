@@ -85,6 +85,7 @@
     const f = $('#feita'), pinta = () => { const ok = estado.feitas.includes(a.id); f.textContent = ok ? 'Aula feita. Desmarcar' : 'Marcar como feita'; f.setAttribute('aria-pressed', ok); };
     f.onclick = () => { estado.feitas = estado.feitas.includes(a.id) ? estado.feitas.filter(x => x !== a.id) : [...estado.feitas, a.id]; salvar(); pinta(); }; pinta();
     DEMOS[a.demo]($('#demo'));
+    const pr = $('#demo.lado > :first-child'); if (pr) { const w = document.createElement('div'); w.className = 'presa'; pr.replaceWith(w); w.append(pr); }
   }
 
   const TUDO = { respira: 1, pisca: 1, rabo: 1, camera: 1 };
