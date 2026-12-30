@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Oficina do Bigode</title>
+<meta name="claude:search" content="Curso interativo em português que ensina a criar animações 2D narradas com o Claude, no estilo cartoon de contorno grosso com um gato laranja. Tem oito aulas com demonstrações que se mexem, um estúdio para montar a história cena por cena com prévia animada, e pedidos prontos para copiar. Funciona no celular e no computador.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#23265f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:ital,wght@0,400;0,500;0,600;0,800;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <a class="marca" href="#aulas"><canvas id="logo" width="96" height="96" aria-hidden="true"></canvas>Oficina do Bigode</a>
+  <nav aria-label="Principal">
+    <a href="#aulas" data-aba="aulas"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z"/></svg>Aulas</a>
+    <a href="#estudio" data-aba="estudio"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l1-5 16 2M9 4l2 5M14 5l2 4"/></svg>Estúdio</a>
+    <a href="#pedidos" data-aba="pedidos"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg>Pedidos</a>
+  </nav>
+</header>
+<main id="tela" tabindex="-1"></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="motor.js"></script>
+<script src="conteudo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
