@@ -4,7 +4,7 @@ const RULES = { winAt: 7, half: 6, buy: 22, live: 100, fuse: 40, plant: 3.5, def
 
 // dmg = corpo, head = multiplicador, spread em radianos, kick = coice por tiro
 const WEAPONS = {
-  faca:     { name:'Peixeira',   slot:'melee', cost:0, dmg:55, head:1.5, rate:2, mag:1, res:0, reload:0, spread:0, move:0, kick:0, range:2.3, auto:true, desc:'Corpo a corpo, corrida mais rápida' },
+  faca:     { name:'Mariposa',   slot:'melee', cost:0, dmg:55, head:1.5, rate:2, mag:1, res:0, reload:0, spread:0, move:0, kick:0, range:2.3, auto:true, desc:'Canivete borboleta, corrida mais rápida' },
   pingo:    { name:'Pingo',      slot:'sec', cost:0,    dmg:26, head:3,   rate:6,   mag:12, res:36, reload:1.5, spread:.006, move:.022, kick:.010, fall:28, desc:'Pistola padrão' },
   trovoada: { name:'Trovoada',   slot:'sec', cost:800,  dmg:55, head:2.9, rate:3.4, mag:6,  res:24, reload:2.1, spread:.004, move:.05,  kick:.034, fall:32, desc:'Pistola pesada, mata na cabeça' },
   arpeu:    { name:'Arpéu',      slot:'pri', cost:1400, dmg:13, head:1.6, rate:1.3, mag:6,  res:24, reload:2.4, spread:.055, move:.012, kick:.04, pellets:11, fall:9, desc:'Escopeta, letal de perto' },

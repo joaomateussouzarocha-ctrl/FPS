@@ -3,7 +3,7 @@
 FPS tático 4x4 contra bots, original, que roda no navegador. Abra `index.html` (não precisa instalar nada).
 
 - Primeiro a 7 rodadas, com troca de lado depois da 6ª. O ataque planta o Sifão em A ou B; a defesa impede ou desarma.
-- 4 agentes, 7 armas e uma peixeira, economia por rodada, 3 dificuldades de bot.
+- 4 agentes, 7 armas e um canivete borboleta, economia por rodada, 3 dificuldades de bot.
 - Teclado e mouse ou toque. Os controles estão em Ajustes.
 
 | Arquivo | O que tem |
