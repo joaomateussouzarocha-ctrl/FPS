@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maré Zero</title>
+<meta name="claude:search" content="Maré Zero é um FPS tático 4 contra 4 em 3D contra bots, no estilo dos hero shooters competitivos. A pessoa escolhe um agente com habilidades, compra armas a cada rodada e planta ou desarma o Sifão numa vila portuária colorida e ensolarada. Funciona com teclado e mouse ou toque.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;900&family=Saira:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="fx"><i id="blind"></i><i id="fog"></i><i id="red"></i><i id="scope"></i></div>
+
+<div id="hud" hidden>
+  <header id="top"><div class="side ally"><span id="pa"></span><b id="sa">0</b></div><div id="clock"><b id="time">0:00</b><small id="phase"></small></div><div class="side foe"><b id="sb">0</b><span id="pb"></span></div></header>
+  <canvas id="map" width="320" height="288"></canvas>
+  <div id="feed"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u></div><div id="mark"></div><div id="dirs"></div>
+  <div id="msg"><b></b><span></span></div>
+  <div id="hint"></div>
+  <div id="bar"><span></span><i><u></u></i></div>
+  <footer id="bottom"><div id="vital"><b id="hp">100</b><i><u id="hpb"></u></i><small id="arm"></small></div><div id="abil"></div><div id="gun"><span id="gn"></span><b id="am"></b><small id="ar"></small></div></footer>
+  <div id="touch" hidden><div id="stick"><i></i></div>
+    <button data-k="fire" class="big">Fogo</button><button data-k="ads">Mira</button><button data-k="jump">Pular</button><button data-k="crouch">Agachar</button><button data-k="reload">Recarregar</button><button data-k="use">Usar</button><button data-k="swap">Arma</button><button data-k="shop">Loja</button><button data-k="pause">Pausa</button></div>
+</div>
+
+<section id="menu" class="screen">
+  <h1>Maré Zero</h1>
+  <p class="lead">Quatro contra quatro no Porto Salgado. Plante o Sifão ou segure a vila.</p>
+  <div id="agents" role="radiogroup" aria-label="Agente"></div>
+  <div id="info"></div>
+  <div class="row"><div id="levels" class="seg" role="radiogroup" aria-label="Dificuldade dos bots"></div><button id="play" class="go">Jogar</button><button id="openset">Ajustes</button></div>
+</section>
+
+<section id="shop" class="panel" hidden></section>
+<section id="score" class="panel" hidden></section>
+<section id="pause" class="panel small" hidden>
+  <h2 id="pt">Pausa</h2>
+  <label for="sens">Sensibilidade <output id="osens"></output></label><input id="sens" type="range" min="0.2" max="3" step="0.05">
+  <label for="volu">Volume <output id="ovolu"></output></label><input id="volu" type="range" min="0" max="1" step="0.05">
+  <label for="fov">Campo de visão <output id="ofov"></output></label><input id="fov" type="range" min="50" max="80" step="1">
+  <label for="cor">Cor da mira</label><select id="cor"><option value="#ffffff">Branca</option><option value="#5dff8f">Verde</option><option value="#ffe14a">Amarela</option><option value="#ff5cf0">Rosa</option></select>
+  <label for="qual">Gráficos</label><select id="qual"><option value="1">Altos</option><option value="0">Leves</option></select>
+  <details><summary>Controles</summary><dl id="keys"></dl></details>
+  <div class="row"><button id="resume" class="go">Continuar</button><button id="quit">Sair da partida</button></div>
+</section>
+<section id="final" class="panel small" hidden><h2></h2><p></p><div id="ftab"></div><div class="row"><button id="again" class="go">Jogar de novo</button><button id="tomenu">Trocar agente</button></div></section>
+
+<script src="lib/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/models.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
