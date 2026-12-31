@@ -11,7 +11,8 @@ FPS tático 4x4 contra bots, original, que roda no navegador. Abra `index.html` 
 | `js/data.js` | Regras, armas, agentes e dificuldade: mexa aqui para balancear |
 | `js/world.js` | Mapa, colisão, caminhos e cenário |
 | `js/game.js` | Rodadas, combate, habilidades e bots |
-| `js/models.js` | Modelos 3D de armas e agentes |
+| `js/models.js` | Modelos 3D dos agentes |
+| `js/guns.js` | Armas: texturas, formas, mãos e animações |
 | `js/main.js` | Câmera, controles e interface |
 | `js/audio.js` | Sons sintetizados |
 

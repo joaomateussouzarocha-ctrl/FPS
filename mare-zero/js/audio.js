@@ -35,7 +35,7 @@ const Sfx = {
   kill() { [660, 880, 1180].forEach((f, i) => this.tone(null, .16, .16, f, f, 'triangle', i * .06)); },
   click() { this.tone(null, .08, .05, 700, 500, 'square'); }, no() { this.tone(null, .12, .12, 200, 150, 'square'); },
   buy() { this.tone(null, .14, .08, 520, 780, 'triangle'); this.tone(null, .12, .12, 900, 1100, 'triangle', .07); },
-  reload(pos) { this.hiss(pos, .14, .05, 2600, 'bandpass', 14); setTimeout(() => this.hiss(pos, .18, .06, 1800, 'bandpass', 14), 420); },
+  reload(pos, d = 2) { [[.2, 1700, .13], [.56, 1100, .2], [.74, 2600, .14], [.83, 2000, .2]].forEach(([t, f, g]) => setTimeout(() => { this.hiss(pos, g, .055, f, 'bandpass', 14); this.tone(pos, g * .25, .03, f * .5, f * .3, 'square', 0, 14); }, t * d * 1000)); },
   beep(pos, f = 1050) { this.tone(pos, .3, .09, f, f, 'square', 0, 50); },
   cast(pos) { this.tone(pos, .2, .3, 300, 900, 'sine', 0, 40); }, flash(pos) { this.tone(pos, .4, .5, 2400, 1800, 'sine', 0, 60); this.hiss(pos, .4, .25, 6000, 'highpass', 60); },
   boom(pos) { this.hiss(pos, 1.2, 1.5, 1100, 'lowpass', 160); this.tone(pos, 1, 1.1, 90, 28, 'sine', 0, 160); },

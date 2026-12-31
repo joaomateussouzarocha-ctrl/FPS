@@ -1,24 +1,8 @@
-// Modelos em primitivas: armas e agentes.
+// Modelos dos agentes em primitivas (armas ficam em guns.js).
 const matC = {}; const M = (c, o = {}) => matC[c + JSON.stringify(o)] ||= new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o });
 const UBOX = new THREE.BoxGeometry(1, 1, 1);
 function part(g, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(rx, ry, rz); g.add(m); return m; }
 const TUBE = new THREE.CylinderGeometry(1, 1, 1, 12); TUBE.rotateX(Math.PI / 2);
-/** Arma apontando para -Z, com o punho na origem. */
-function makeGun(id) {
-  const g = new THREE.Group(), dk = M(0x1d3a3d, { metalness: .4, roughness: .4 }), md = M(0x4d7276, { metalness: .4, roughness: .4 }), cr = M(0xf0e6cf), or = M(0xff7a1a), wd = M(0xa8683a), gd = M(0xf2c215, { metalness: .5, roughness: .3 });
-  const b = (m, x, y, z, sx, sy, sz, rx) => part(g, UBOX, m, x, y, z, sx, sy, sz, rx), t = (m, x, y, z, r, l) => part(g, TUBE, m, x, y, z, r, r, l);
-  const grip = m => b(m, 0, -.07, .02, .036, .13, .055, .25); let end = -.3;
-  if (id === 'faca') { b(wd, 0, 0, .02, .03, .045, .13); b(gd, 0, 0, -.05, .036, .06, .015); const s = new THREE.Shape(); s.moveTo(0, -.03); s.lineTo(.3, -.03); s.quadraticCurveTo(.4, -.01, .43, .04); s.lineTo(0, .03); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .006, bevelEnabled: false }), M(0xdfeaea, { metalness: .8, roughness: .2 })); m.rotation.y = Math.PI / 2; m.position.set(-.003, 0, -.055); g.add(m); end = -.4; }
-  else if (id === 'pingo') { grip(cr); b(dk, 0, .015, -.08, .034, .045, .22); b(or, 0, -.012, -.08, .03, .014, .18); t(md, 0, .02, -.2, .011, .05); end = -.23; }
-  else if (id === 'trovoada') { grip(wd); b(md, 0, .02, -.03, .04, .06, .12); t(gd, 0, .018, -.09, .036, .075); t(md, 0, .035, -.22, .016, .24); b(dk, 0, .06, -.32, .008, .018, .02); end = -.35; }
-  else if (id === 'arpeu') { grip(wd); b(wd, 0, -.025, .19, .042, .09, .26, -.12); b(md, 0, .015, -.08, .048, .075, .24); t(dk, -.013, .03, -.42, .014, .5); t(dk, .013, .03, -.42, .014, .5); b(wd, 0, -.012, -.36, .052, .04, .2); end = -.68; }
-  else if (id === 'siri') { grip(dk); b(or, 0, .02, -.1, .05, .08, .3); b(dk, 0, -.11, -.14, .032, .18, .05, -.15); t(dk, 0, .022, -.3, .016, .14); b(dk, 0, .075, -.08, .02, .03, .06); b(dk, 0, .01, .13, .03, .05, .14); end = -.38; }
-  else if (id === 'ventosul') { grip(wd); b(wd, 0, -.02, .19, .042, .095, .26, -.1); b(dk, 0, .02, -.1, .045, .065, .3); b(wd, 0, .005, -.36, .046, .045, .26); t(md, 0, .025, -.62, .013, .34); b(dk, 0, -.06, -.13, .034, .08, .08); t(dk, 0, .085, -.08, .023, .19); t(M(0x73e0ff, { emissive: 0x2288aa }), 0, .085, -.178, .019, .005); end = -.8; }
-  else if (id === 'rajada') { grip(dk); b(dk, 0, 0, .18, .04, .08, .2, -.05); b(cr, 0, .02, -.1, .05, .085, .34); b(dk, 0, -.1, -.13, .034, .17, .07, .22); b(M(0x1f9a94), 0, .016, -.36, .046, .06, .2); t(dk, 0, .022, -.53, .014, .18); b(dk, 0, .08, -.05, .034, .012, .18); part(g, new THREE.TorusGeometry(.024, .005, 6, 14), dk, 0, .112, -.09); end = -.63; }
-  else if (id === 'albatroz') { grip(dk); b(cr, 0, -.015, .2, .044, .11, .3, -.06); b(M(0x2f7fb0), 0, .012, -.12, .05, .08, .4); t(dk, 0, .025, -.68, .016, .74); t(md, 0, .025, -1.05, .026, .1); t(dk, 0, .1, -.08, .03, .3); t(dk, 0, .1, -.25, .04, .08); b(dk, 0, -.06, -.14, .034, .08, .1); b(gd, .045, .02, .02, .05, .015, .015); end = -1.1; }
-  g.userData.end = end; return g;
-}
-
 const GEO = { torso: new THREE.CylinderGeometry(.235, .17, .56, 10), hip: new THREE.CylinderGeometry(.175, .165, .2, 10), leg: new THREE.CylinderGeometry(.09, .07, .42, 8), arm: new THREE.CylinderGeometry(.062, .05, .3, 8), head: new THREE.SphereGeometry(.15, 18, 14), ball: new THREE.SphereGeometry(1, 14, 10), cone: new THREE.ConeGeometry(1, 1, 12), tor: new THREE.TorusGeometry(1, .28, 8, 18), half: new THREE.SphereGeometry(1, 16, 10, 0, 6.3, 0, 1.75) };
 /** Agente em pé, de frente para -Z. side: 0 aliado, 1 inimigo. */
 function makeAgent(id, side) {
@@ -43,6 +27,6 @@ function makeAgent(id, side) {
 function poseAgent(m, e, dt) {
   const u = m.userData; u.ph = (u.ph || 0) + e.speed * dt * 2.3; const a = Math.min(1, e.speed / 4), c = e.crouchK;
   u.legs.forEach((l, i) => { const s = Math.sin(u.ph + i * Math.PI); l.rotation.x = s * .75 * a - c * 1.1; l.userData.k.rotation.x = Math.max(0, -Math.cos(u.ph + i * Math.PI)) * a + c * 1.7; l.position.y = .86 - c * .42; });
-  u.up.position.y = .86 - c * .46 + Math.abs(Math.sin(u.ph)) * .03 * a; u.up.rotation.x = -.08 * a; u.arms.rotation.x = e.pitch; u.head.rotation.x = e.pitch * .6;
+  u.up.position.y = .86 - c * .46 + Math.abs(Math.sin(u.ph)) * .03 * a; u.up.rotation.x = -.08 * a; { const rl = e.reloadT > 0 ? Math.sin((1 - e.reloadT / WEAPONS[e.cur].reload) * Math.PI) : 0; u.kick = Math.max(0, (u.kick || 0) - dt * 9); u.arms.rotation.x = e.pitch - rl * .45 + u.kick * .1; u.arms.rotation.z = rl * .3; u.arms.position.z = u.kick * .05; u.hold.rotation.z = rl * -.5; const mg = u.hold.children[0]?.getObjectByName('mag'); if (mg) mg.position.y = -.28 * Math.max(0, rl * 1.6 - .6); } u.head.rotation.x = e.pitch * .6;
   if (u.gun !== e.cur) { u.hold.clear(); u.hold.add(makeGun(e.cur)); u.gun = e.cur; }
 }
