@@ -51,7 +51,7 @@ const mkSpr = (col) => { const c = document.createElement('canvas'); c.width = c
 const spikeMark = mkSpr('#ff7a1a'); scene.add(spikeMark);
 Object.assign(G.on, {
   match() { bodies.forEach(m => scene.remove(m)); bodies.clear(); for (const e of G.ents) { const m = makeAgent(e.agent, e.team); if (e.team === 0 && !e.isPlayer) m.add(nameTag(e)); const mk = mkSpr('#ff3d6e'); mk.position.y = 1.2; mk.visible = false; m.add(mk); m.userData.mk = mk; const sh = new THREE.Mesh(new THREE.CircleGeometry(.42, 20), new THREE.MeshBasicMaterial({ color: 0x1a2a28, transparent: true, opacity: .35, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; m.add(sh); m.userData.sh = sh; scene.add(m); bodies.set(e, m); } $('#feed').innerHTML = ''; },
-  round(sw) { decals.forEach(d => d.visible = false); specI = 0; dmgLog = []; const atk = isAtk(me()); msg(atk ? 'Atacar' : 'Defender', atk ? 'Plante o Sifão na estação A ou B' : 'Impeça o plantio ou desarme o Sifão', 3.5); if (sw && G.round > 1) feed('<span>Os lados trocaram</span>'); openShop(true); },
+  round(sw) { decals.forEach(d => d.visible = false); specI = 0; dmgLog = []; const atk = isAtk(me()); msg(atk ? 'Atacar' : 'Defender', atk ? 'Plante o Sifão na estação A ou B' : 'Impeça o plantio ou desarme o Sifão', 3.5); if (sw && G.round > 1) feed('<span>Os lados trocaram</span>'); if (TOUCH) openShop(true); else { openShop(false); lock(); } },
   live() { openShop(false); Sfx.start(); msg('Rodada ' + G.round, G.spike.by === me() ? 'Você está com o Sifão' : isAtk(me()) ? `O time vai para a estação ${G.plan.site}` : '', 2); },
   roundEnd(t, why) { Sfx.end(t === 0); msg(t === 0 ? 'Rodada vencida' : 'Rodada perdida', why, 4.5); },
   matchEnd() { finish(); },
@@ -73,12 +73,16 @@ function feed(h) { const d = document.createElement('div'); d.innerHTML = h; $('
 const keys = {}; let playing = false, paused = false, mFire = false, mAds = false, locked = false, noLock = false, drag = null, stick = { x: 0, y: 0 }, tk = {};
 const KEYS = [['W A S D', 'Andar'], ['Mouse', 'Mirar, atirar (esquerdo), luneta (direito)'], ['Espaço', 'Pular'], ['Shift', 'Andar sem barulho'], ['C ou Ctrl', 'Agachar'], ['R', 'Recarregar'], ['Q, E, X', 'Habilidades e suprema'], ['F', 'Plantar, desarmar, pegar arma'], ['G', 'Largar o Sifão'], ['1, 2, 3 ou roda', 'Trocar arma'], ['V', 'Inspecionar a arma'], ['B', 'Loja na fase de compra'], ['Tab', 'Placar'], ['Esc ou P', 'Pausa']];
 $('#keys').innerHTML = KEYS.map(k => `<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join('');
-function lock() { if (TOUCH || noLock || !playing || paused) return; try { const p = $('#view').requestPointerLock(); if (p && p.catch) p.catch(e => { if (e.name !== 'AbortError' && e.name !== 'InvalidStateError') noLock = true; }); } catch { noLock = true; } }
-document.addEventListener('pointerlockerror', () => { if (!locked) noLock = document.hasFocus() && !document.pointerLockElement; });
-document.addEventListener('pointerlockchange', () => { const was = locked; locked = !!document.pointerLockElement; if (was && !locked && playing && $('#shop').hidden && !paused) setPause(true); });
+// Prender o cursor pode falhar por um instante (logo após Esc, ou sem clique). Só cai no modo livre após várias recusas seguidas, e continua tentando a cada clique.
+let letGo = false, fails = 0, retryT = 0;
+const wantLock = () => !TOUCH && playing && !paused && !locked && $('#shop').hidden;
+function lockFail(e) { if (e && (e.name === 'AbortError' || e.name === 'InvalidStateError')) return; if (!wantLock()) return; if (++fails >= 4) { noLock = true; return; } clearTimeout(retryT); retryT = setTimeout(() => wantLock() && lock(), 1300); }
+function lock() { if (!wantLock()) return; try { const p = $('#view').requestPointerLock(); if (p && p.catch) p.catch(lockFail); } catch (e) { lockFail(e); } }
+function unlock() { clearTimeout(retryT); if (document.pointerLockElement) { letGo = true; document.exitPointerLock(); } }
+document.addEventListener('pointerlockchange', () => { const was = locked; locked = !!document.pointerLockElement; if (locked) { fails = 0; noLock = false; drag = null; clearTimeout(retryT); if (!playing || paused || !$('#shop').hidden) unlock(); } else if (was) { const mine = letGo; letGo = false; mFire = mAds = false; if (!mine && playing && $('#shop').hidden && !paused) setPause(true); else if (mine) lock(); } });
 function look(dx, dy) { const e = me(); if (!e || !e.alive || paused) return; const s = .0021 * cfg.sens * (e.ads ? 1 / (WEAPONS[e.cur].zoom || 1) : 1); e.yaw = wrap(e.yaw - dx * s); e.pitch = clamp(e.pitch - dy * s, -1.5, 1.5); }
 addEventListener('mousemove', e => { if (locked) look(clamp(e.movementX, -400, 400), clamp(e.movementY, -400, 400)); else if (noLock && playing && !TOUCH && $('#shop').hidden) { if (drag) look((e.clientX - drag.x) * 1.4, (e.clientY - drag.y) * 1.4); drag = { x: e.clientX, y: e.clientY }; } });
-$('#view').addEventListener('mousedown', e => { if (TOUCH || !playing || paused) return; if (!locked && !noLock) { openShop(false); lock(); return; } if (!me().alive) { if (e.button === 0) specI++; return; } if (e.button === 0) mFire = true; if (e.button === 2) mAds = true; });
+$('#view').addEventListener('mousedown', e => { if (TOUCH || !playing || paused) return; if (!locked) { const free = noLock && $('#shop').hidden; openShop(false); lock(); if (!free) return; } if (!me().alive) { if (e.button === 0) specI++; return; } if (e.button === 0) mFire = true; if (e.button === 2) mAds = true; });
 addEventListener('mouseup', e => { if (e.button === 0) mFire = false; if (e.button === 2) mAds = false; }); addEventListener('contextmenu', e => playing && e.preventDefault());
 addEventListener('wheel', e => { if (playing && !paused && $('#shop').hidden) cycle(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 function cycle(d) { const e = me(), l = [e.pri, e.sec, 'faca'].filter(Boolean); equip(e, l[(l.indexOf(e.cur) + d + l.length) % l.length]); }
@@ -117,15 +121,15 @@ function drawMenu() {
 let menuM = null;
 $('#agents').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { cfg.agent = b.dataset.a; save(); drawMenu(); $(`[data-a=${cfg.agent}]`).focus(); } };
 $('#levels').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { cfg.level = b.dataset.l; save(); drawMenu(); } };
-function play() { Sfx.init(); Sfx.setVol(cfg.volu); show('#menu', false); show('#final', false); show('#hud', true); if (menuM) { scene.remove(menuM); menuM = null; } playing = true; paused = false; mapFlip = null; newMatch(cfg.agent, cfg.level); }
+function play() { Sfx.init(); Sfx.setVol(cfg.volu); show('#menu', false); show('#final', false); show('#hud', true); if (menuM) { scene.remove(menuM); menuM = null; } playing = true; paused = false; mapFlip = null; newMatch(cfg.agent, cfg.level); lock(); }
 $('#play').onclick = play; $('#again').onclick = play;
-function toMenu() { playing = false; for (const i of document.querySelectorAll('#fx i')) i.style.opacity = 0; paused = false; G.phase = 'menu'; ['#hud', '#pause', '#shop', '#score', '#final'].forEach(s => show(s, false)); show('#menu', true); bodies.forEach(m => scene.remove(m)); if (document.pointerLockElement) document.exitPointerLock(); drawMenu(); }
+function toMenu() { playing = false; for (const i of document.querySelectorAll('#fx i')) i.style.opacity = 0; paused = false; G.phase = 'menu'; ['#hud', '#pause', '#shop', '#score', '#final'].forEach(s => show(s, false)); show('#menu', true); bodies.forEach(m => scene.remove(m)); unlock(); drawMenu(); }
 $('#tomenu').onclick = $('#quit').onclick = toMenu;
-function setPause(v) { if (playing) paused = v; show('#pause', v); $('#pt').textContent = playing ? 'Pausa' : 'Ajustes'; $('#resume').textContent = playing ? 'Continuar' : 'Fechar'; show('#quit', playing); if (v) { mFire = mAds = false; if (document.pointerLockElement) document.exitPointerLock(); } else if (playing && $('#shop').hidden) lock(); }
+function setPause(v) { if (playing) paused = v; show('#pause', v); $('#pt').textContent = playing ? 'Pausa' : 'Ajustes'; $('#resume').textContent = playing ? 'Continuar' : 'Fechar'; show('#quit', playing); if (v) { mFire = mAds = false; unlock(); } else if (playing && $('#shop').hidden) lock(); }
 $('#openset').onclick = () => setPause(true); $('#resume').onclick = () => setPause(false);
 for (const k of ['sens', 'volu', 'fov', 'cor', 'qual']) { const i = $('#' + k), o = $('#o' + k), f = () => { if (o) o.textContent = k === 'volu' ? Math.round(cfg.volu * 100) + '%' : k === 'fov' ? cfg.fov + '°' : (+cfg.sens).toFixed(2); $('#cross').style.setProperty('--c', cfg.cor); }; i.value = cfg[k]; f(); i.oninput = () => { cfg[k] = i.type === 'range' ? +i.value : i.value; f(); save(); if (k === 'volu') Sfx.setVol(cfg.volu); if (k === 'qual') resize(); }; }
 
-function openShop(v) { if (v && (G.phase !== 'buy' || !me().alive)) return; const was = !$('#shop').hidden; show('#shop', v); if (v) { drawShop(); mFire = false; if (document.pointerLockElement) document.exitPointerLock(); } else if (was && playing) lock(); }
+function openShop(v) { if (v && (G.phase !== 'buy' || !me().alive)) return; const was = !$('#shop').hidden; show('#shop', v); if (v) { drawShop(); mFire = false; unlock(); } else if (was && playing) lock(); }
 function drawShop() {
   const e = me(), A = AGENTS[e.agent], it = (k, id, n, c, d, has, img) => `<button class="item${has ? ' has' : ''}" data-b="${k}:${id}" ${has !== true && e.money < c || has === true ? 'disabled' : ''}><span>${n}<b>${c ? '$' + c : 'Grátis'}</b></span>${img ? `<img alt="" src="${gunPics[id]}">` : ''}<small>${d}</small></button>`;
   const ws = l => l.map(i => it('w', i, WEAPONS[i].name, WEAPONS[i].cost, WEAPONS[i].desc, e.pri === i || e.sec === i, true)).join('');
@@ -134,7 +138,7 @@ function drawShop() {
 $('#shop').onclick = ev => { if (ev.target.closest('[data-x]')) return openShop(false); if (ev.target.closest('[data-u]')) { undoBuy(me()) ? Sfx.click() : Sfx.no(); return drawShop(); } const b = ev.target.closest('[data-b]'); if (b) { buy(me(), ...b.dataset.b.split(':')) ? Sfx.buy() : Sfx.no(); drawShop(); } };
 function table() { return `<table><tr><th>Jogador</th><th>Abates</th><th>Mortes</th><th>Assist.</th><th>$</th></tr>${[0, 1].map(t => G.ents.filter(e => e.team === t).sort((a, b) => b.k - a.k).map(e => `<tr class="${t ? 'f' : 'a'}${e.alive ? '' : ' dead'}${e.isPlayer ? ' me' : ''}"><td>${e.name}, ${AGENTS[e.agent].name}</td><td>${e.k}</td><td>${e.d}</td><td>${e.a}</td><td>${t ? '' : e.money}</td></tr>`).join('')).join('')}</table>`; }
 function drawScore(s) { $(s).innerHTML = `<h2>${G.score[0]} a ${G.score[1]}</h2>${table()}`; }
-function finish() { playing = false; if (document.pointerLockElement) document.exitPointerLock(); show('#hud', false); show('#shop', false); show('#pause', false); show('#score', false); $('#final h2').textContent = G.score[0] > G.score[1] ? 'Vitória' : 'Derrota'; $('#final p').textContent = `${G.score[0]} a ${G.score[1]} no Porto Salgado`; $('#ftab').innerHTML = table().replaceAll(' dead', ''); $('#red').style.opacity = $('#blind').style.opacity = $('#fog').style.opacity = $('#scope').style.opacity = 0; show('#final', true); }
+function finish() { playing = false; unlock(); show('#hud', false); show('#shop', false); show('#pause', false); show('#score', false); $('#final h2').textContent = G.score[0] > G.score[1] ? 'Vitória' : 'Derrota'; $('#final p').textContent = `${G.score[0]} a ${G.score[1]} no Porto Salgado`; $('#ftab').innerHTML = table().replaceAll(' dead', ''); $('#red').style.opacity = $('#blind').style.opacity = $('#fog').style.opacity = $('#scope').style.opacity = 0; show('#final', true); }
 
 /* ---------- HUD ---------- */
 const mapBase = document.createElement('canvas'); mapBase.width = 320; mapBase.height = 288; { const g = mapBase.getContext('2d'); for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) { const h = grid[idx(c, r)]; if (h === WALL) continue; g.fillStyle = h ? '#b98f5c' : inSite(mid(c), mid(r)) === 'A' ? '#e58a55' : inSite(mid(c), mid(r)) === 'B' ? '#5aa3cf' : '#dfe9dc'; g.fillRect(c * 8, r * 8, 8.3, 8.3); } }
@@ -167,7 +171,8 @@ function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (t - lt) / 1000 || 0); lt = t; tick(dt);
 }
 function tick(dt) {
-  frameN++;
+  frameN++; document.body.classList.toggle('aim', playing && !paused && $('#shop').hidden);
+  if (noLock && !locked && drag && playing && !paused && $('#shop').hidden) { const w = innerWidth, k = Math.max(60, w * .08), x = drag.x < k ? drag.x / k - 1 : drag.x > w - k ? (drag.x - w + k) / k : 0; if (x) look(x * dt * 1500, 0); }   // sem cursor preso, a borda da tela continua girando
   if (playing && !paused) { if (!G.auto) readInput(); step(dt); }
   if (!playing) {
     const wide = innerWidth > 900, a = Math.sin(performance.now() / 6000) * .12; if ($('#final').hidden) { cam.fov = wide ? 38 : 46; cam.position.set(39 - Math.sin(a + .35) * 3.7, 1.35, 57 - Math.cos(a + .35) * 3.7); cam.lookAt(39, 1.1, 57); cam.setViewOffset(innerWidth, innerHeight, wide ? -innerWidth * .2 : 0, wide ? 0 : innerHeight * .22, innerWidth, innerHeight); if (menuM) { menuM.userData.up.position.y = .86 + Math.sin(performance.now() / 700) * .006; menuM.rotation.y = a * .5; } } cam.updateProjectionMatrix(); spikeM.visible = spikeMark.visible = false; world.gates.visible = false; dyn.visible = false; rd.clear(); rd.render(scene, cam); return;

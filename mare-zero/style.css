@@ -57,3 +57,5 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:5px 6px;t
 @media(max-height:480px){.screen{justify-content:flex-start;gap:8px}h1{font-size:48px;margin:0}#agents img{height:60px;aspect-ratio:auto;object-fit:contain}#msg b{font-size:32px}[data-k=swap]{right:182px;bottom:60px}[data-k=use]{right:192px;bottom:128px}[data-k=reload]{right:182px;bottom:196px}#stick{bottom:70px}}
 #ftab{margin-bottom:14px}
 @media(max-width:640px){#msg{top:33%}.head button{padding:6px 12px;font-size:18px}.head h2{font-size:28px}.head .m{font-size:26px}}
+body.aim #view{cursor:none}
+body:not(.touch) #abil button,body:not(.touch) #gun{pointer-events:none}
