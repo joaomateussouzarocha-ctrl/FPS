@@ -59,3 +59,5 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:5px 6px;t
 @media(max-width:640px){#msg{top:33%}.head button{padding:6px 12px;font-size:18px}.head h2{font-size:28px}.head .m{font-size:26px}}
 body.aim #view{cursor:none}
 body:not(.touch) #abil button,body:not(.touch) #gun{pointer-events:none}
+#fog{background:radial-gradient(circle,#ffffff55,#fff0 60%) 0 0/420px 340px,radial-gradient(circle,#7a66e866,#fff0 60%) 0 0/560px 460px,#c6bdea}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none}
